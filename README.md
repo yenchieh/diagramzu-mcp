@@ -112,9 +112,10 @@ The tools hand back the `/app/…` URLs, so a link pasted straight out of a chat
 a members-only one: send it to someone outside the Space and they land on
 sign-in. To publish, open the diagram, deck or page in DiagramZu and use its
 Share button. **This MCP server deliberately ships no tool that mints a public
-link** — not because a token cannot (a `dz_live_…` token can mint one over the
-REST API), but because publishing a Space's content should be a deliberate human
-action rather than a side effect of a conversation. Once a diagram has a public
+link**, and the REST API refuses a `dz_live_…` token that tries: creating or
+revoking a public link needs a signed-in session, because publishing a Space's
+content should be a deliberate human action rather than a side effect of a
+conversation. Once a diagram has a public
 link, `get_diagram` and `update_diagram` report it on a
 `Share (public, read-only):` line of their own.
 
