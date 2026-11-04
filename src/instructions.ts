@@ -1,11 +1,8 @@
 // Server-level guidance returned to MCP clients via the `instructions` field.
 //
-// The two lines that used to be here — "must stay byte-identical to
-// apps/web/server/utils/mcp/instructions.ts", "guarded by
-// apps/web/tests/unit/mcpInstructionsParity.test.ts" — named a file and a test
-// that no longer exist: the in-Nuxt MCP twin was deleted in the Task 32 Go
-// migration, and the parity test went with it. This file is the single source
-// (CLAUDE.md says so), and nothing guards it but review.
+// THIS FILE IS THE SINGLE SOURCE (CLAUDE.md says so), AND NOTHING GUARDS IT BUT
+// REVIEW. The in-Nuxt MCP twin it once had to stay byte-identical to, and the
+// parity test that enforced that, both went with the Task 32 Go migration.
 export const SERVER_INSTRUCTIONS = `Diagramzu stores diagrams that humans read and share. Workflow:
 1. Before creating: call list_diagrams to check if one on the same topic exists — prefer update_diagram over duplicating.
 2. Before placing in a folder: call list_folders.

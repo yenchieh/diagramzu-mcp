@@ -23,9 +23,9 @@ interface ToolReg {
  *   - stdio CLI (src/index.ts): `server.connect(new StdioServerTransport())`
  *   - remote service (services/mcp-svc): a per-request StreamableHTTPServerTransport
  *
- * This is the single source of truth for the tool wiring. Mirrors
- * apps/web/server/utils/mcp/server.ts (which the standalone service will
- * replace by reusing THIS function).
+ * This is the single source of truth for the tool wiring — both transports
+ * above reuse THIS function, so neither can drift from the other. The in-Nuxt
+ * server it used to mirror is gone.
  */
 export function buildServer(client: DiagramzuClient): Server {
   const server = new Server(

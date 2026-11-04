@@ -60,13 +60,13 @@ async function scoped(
   // there so the token stays usable — but a call that lands on the default has
   // nowhere to go, and saying so beats a bare 401 from the API.
   //
-  // FOLD 2, F2 — THIS CHECK NOW COVERS BOTH WAYS OF LANDING ON THE DEFAULT:
-  // omitting `space`, and naming the default's id EXPLICITLY. The S5
-  // short-circuit below used to return the client before anything looked at
-  // reachability, so an agent that spelled out the id — which is exactly what
-  // SERVER_INSTRUCTIONS step 6 asks of it — got the bare 401 while an agent
-  // that omitted the argument got the message. Same dead token, same remedy,
-  // two different experiences depending on how explicit the agent was.
+  // THIS CHECK COVERS BOTH WAYS OF LANDING ON THE DEFAULT: omitting `space`,
+  // and naming the default's id EXPLICITLY. The short-circuit below must not
+  // return the client before anything has looked at reachability — otherwise an
+  // agent that spells out the id, which is exactly what SERVER_INSTRUCTIONS
+  // step 6 asks of it, gets a bare 401 while an agent that omits the argument
+  // gets the message. Same dead token, same remedy, two different experiences
+  // depending on how explicit the agent was.
   //
   // `=== false`, not `!`: the flag is an EXCEPTION marker. A client that does
   // not carry it at all (an older go-api, or an in-process host that builds
@@ -97,10 +97,10 @@ async function scoped(
   if (typeof raw !== "string") {
     throw new Error("`space` must be a string: a workspace id, slug, or exact name.");
   }
-  // FOLD 1, S5 — an agent that passes `space` on EVERY call (the behaviour
+  // An agent that passes `space` on EVERY call (the behaviour
   // SERVER_INSTRUCTIONS step 6 asks for when several workspaces are reachable)
-  // paid for a /api/token/spaces round trip per tool call even when it named
-  // the workspace we are already pointed at. Short-circuit that.
+  // would otherwise pay for a /api/token/spaces round trip per tool call even
+  // when it names the workspace we are already pointed at. Short-circuit that.
   //
   // THE ID ONLY, never the slug or the name. An id is unique by construction;
   // a NAME is not — two workspaces may both be called "Design", and skipping
@@ -118,7 +118,7 @@ async function scoped(
 /**
  * Append the acting workspace to a tool result.
  *
- * FOLD 1, S7 — named `withSpaceFooter`, not `inSpace`. `client.inSpace(space)`
+ * Named `withSpaceFooter`, not `inSpace`. `client.inSpace(space)`
  * RETURNS A CLIENT pointed at another workspace; this formats a string. Two
  * things called `inSpace` in one file, one of them changing where a write
  * lands, is a confusion worth a longer name.
@@ -297,8 +297,8 @@ function explainPageFailure(err: unknown): PageFailure {
     };
   }
   if (err.status === 429) {
-    // FOLD 1 — NEUTRAL wording. This mapper serves the reads as well, and the
-    // write-specific "so nothing was written" on a rate-limited get_page told
+    // NEUTRAL wording. This mapper serves the reads as well, and a
+    // write-specific "so nothing was written" on a rate-limited get_page tells
     // an agent its READ had failed to write something.
     return {
       refusal:
@@ -322,8 +322,8 @@ function explainPageFailure(err: unknown): PageFailure {
         "Call get_page and pass the revision it reports as `baseRevision`.",
     };
   }
-  // FOLD 1, R4g — matched on go-api's exact token, not on the word appearing
-  // anywhere in a 400. `decodePageWriteBody` answers literally "invalid lang"
+  // Matched on go-api's exact token, not on the word appearing anywhere in a
+  // 400. `decodePageWriteBody` answers literally "invalid lang"
   // (card 162); a different 400 that merely MENTIONS the field — an unknown-field
   // rejection, say — used to be explained as a malformed tag, which sends the
   // agent to fix something that is not wrong.
@@ -351,8 +351,8 @@ async function pageResult(
   c: DiagramzuClient,
   run: () => Promise<string>,
   /**
-   * FOLD 1, S1 — what a failure must ALSO say, decided when the failure
-   * happens rather than up front.
+   * What a failure must ALSO say, decided when the failure happens rather
+   * than up front.
    *
    * `update_page`'s `createVersion` takes a named snapshot BEFORE the write it
    * protects, so a refusal after that point is not "nothing happened": a row
@@ -437,7 +437,7 @@ function applyEditsOrRefuse(body: string, edits: PageEdit[], where: "first" | "r
     throw new Error(`edits[${res.index}] has an empty \`oldText\`, which would match anywhere. ${tail}`);
   }
   if (res.reason === "noop") {
-    // FOLD 1, R3a. REFUSED, not skipped: skipping it would let the other edits
+    // REFUSED, not skipped: skipping it would let the other edits
     // through while the agent believed all of them applied, which is the quiet
     // half-write this mode exists to prevent.
     throw new Error(
@@ -633,10 +633,10 @@ export function registerTools(server: ToolRegistry, client: DiagramzuClient): vo
       if (diagram.description) sections.push(`> ${diagram.description}`);
       const agentLine = agentTokenLine(diagram.updatedActor);
       if (agentLine) sections.push(agentLine);
-      // THREE states (fold 2, M1). The negative sentence is printed ONLY when the
-      // API actually said `link: null`. When the lookup failed we say so instead
-      // of asserting the diagram is private — a lookup that 500s while a live
-      // link exists used to print "No public link yet".
+      // THREE states, not two. The negative sentence is printed ONLY when the
+      // API actually said `link: null`. When the lookup FAILED we say so
+      // instead of asserting the diagram is private: a lookup that 500s while a
+      // live link exists must not print "No public link yet".
       const shareLine =
         share.state === "link"
           ? `Share (public, read-only): ${share.url}`
@@ -871,7 +871,7 @@ export function registerTools(server: ToolRegistry, client: DiagramzuClient): vo
               "Change proposed — NOT applied yet. This workspace requires human " +
               "approval before an agent's diagram changes go live. A reviewer must " +
               "approve it here:\n" +
-              // fold 2, S3: labelled like every other URL this server prints.
+              // Labelled like every other URL this server prints.
               `Open (space members only): ${c.diagramUrl(id)}` +
               "\n(Proposal id: " + (res.proposalId ?? "") + ")",
               c,
@@ -920,10 +920,10 @@ export function registerTools(server: ToolRegistry, client: DiagramzuClient): vo
       if (!id) throw new Error("id is required");
       const opts = typeof args.postAsComments === "boolean" ? { postAsComments: args.postAsComments } : undefined;
       const { text } = await c.analyze(id, opts);
-      // FOLD 1, S3: this was the ONE return of nineteen that the footer sweep
-      // missed, while SERVER_INSTRUCTIONS step 6 tells the agent every result
-      // carries it. mcpSpaceFooter.test.ts now walks EVERY space-scoped tool
-      // through registerTools and requires it, so the next tool cannot.
+      // This was the ONE return of nineteen that a footer sweep missed, while
+      // SERVER_INSTRUCTIONS step 6 tells the agent every result carries it.
+      // mcpSpaceFooter.test.ts walks EVERY space-scoped tool through
+      // registerTools and requires it, so the next tool cannot be missed.
       return { content: [{ type: "text", text: withSpaceFooter(text, c) }] };
     },
   );
@@ -1278,8 +1278,8 @@ export function registerTools(server: ToolRegistry, client: DiagramzuClient): vo
         }
         const { pages } = await c.listPages(params);
         if (!pages || pages.length === 0) {
-          // FOLD 1, S2 — "(no pages yet)" under a FILTER told an agent the
-          // workspace was empty when it had only failed to match. The next
+          // "(no pages yet)" under a FILTER tells an agent the workspace is
+          // empty when it has only failed to match. The next
           // move is opposite in the two cases: widen the search, or write the
           // first page. `all=true` is what the client sends when no folder is
           // named, so an unfiltered empty really is an empty workspace.
@@ -1566,9 +1566,9 @@ export function registerTools(server: ToolRegistry, client: DiagramzuClient): vo
     },
     async (args) => {
       const c = await scoped(client, args);
-      // Declared in the HANDLER's scope, not inside run(): the S1 footnote
-      // below is a sibling of run(), and it has to be able to see whether the
-      // snapshot POST actually went out.
+      // Declared in the HANDLER's scope, not inside run(): the failure
+      // footnote below is a sibling of run(), and it has to be able to see
+      // whether the snapshot POST actually went out.
       let snapshotId: string | undefined;
       return pageResult(c, async () => {
         const id = String(args.id ?? "");
@@ -1577,9 +1577,9 @@ export function registerTools(server: ToolRegistry, client: DiagramzuClient): vo
         const hasBody = typeof args.body === "string";
         const hasEdits = args.edits !== undefined && args.edits !== null;
 
-        // FOLD 1, R2b — a `baseRevision` an agent stringified ("3") used to
-        // fall through `typeof === "number"` and be reported as MISSING, which
-        // sends it looking for the wrong bug. A whole-number string is
+        // A `baseRevision` an agent stringified ("3") falls through
+        // `typeof === "number"` and would be reported as MISSING, which sends
+        // it looking for the wrong bug. A whole-number string is
         // accepted; anything else that is present says what it must be.
         const baseRevisionGiven = args.baseRevision !== undefined && args.baseRevision !== null;
         let baseRevision: number | undefined;
@@ -1632,9 +1632,9 @@ export function registerTools(server: ToolRegistry, client: DiagramzuClient): vo
           );
         }
 
-        // FOLD 1, R2a — `baseRevision` with NEITHER body mode was accepted and
-        // then dropped on the floor, so a metadata-only PATCH looked to the
-        // agent like a guarded write and was not one: go-api neither checks nor
+        // `baseRevision` with NEITHER body mode would be accepted and then
+        // dropped on the floor, so a metadata-only PATCH would look to the
+        // agent like a guarded write and not be one: go-api neither checks nor
         // bumps `revision` for a title, folder or lang change (card 162). An
         // agent that believed otherwise would think it had been protected from
         // a concurrent edit it was never protected from.
@@ -1649,9 +1649,9 @@ export function registerTools(server: ToolRegistry, client: DiagramzuClient): vo
         const label = typeof args.versionLabel === "string" ? args.versionLabel : undefined;
         const wantSnapshot = args.createVersion === true;
 
-        // FOLD 1, R2c — a `versionLabel` without `createVersion` was accepted
-        // and silently dropped, so an agent that asked for a LABELLED
-        // checkpoint got no checkpoint at all and was told the write succeeded.
+        // A `versionLabel` without `createVersion` would be accepted and
+        // silently dropped, so an agent that asked for a LABELLED checkpoint
+        // would get no checkpoint at all and be told the write succeeded.
         // REFUSED rather than implying `createVersion: true`: implying it would
         // write a snapshot row nobody asked for and spend one of the fifty.
         if (label !== undefined && !wantSnapshot) {
@@ -1747,7 +1747,7 @@ export function registerTools(server: ToolRegistry, client: DiagramzuClient): vo
         lines.push(...pageOpenLines(c, page.id));
         return lines.join("\n");
       },
-      // FOLD 1, S1 — every refusal after the snapshot names it. `snapshotId` is
+      // Every refusal after the snapshot names it. `snapshotId` is
       // read when the failure is explained, so it is set only if the POST
       // really landed.
       () =>

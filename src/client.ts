@@ -332,9 +332,10 @@ export class DiagramzuClient {
     sort?: "created" | "updated" | "title" | "relevance";
     folderId?: string;
   }): Promise<{ diagrams: DiagramSummary[] }> {
-    // PARITY: mirror apps/web/server/utils/mcp/tools.ts InProcessClient.list —
     // folderId narrows to one folder; otherwise force all=true so agents see
-    // every folder. (Server ignores folderId when all=true.)
+    // every folder, not just the space root. (The server ignores folderId when
+    // all=true.) The in-Nuxt InProcessClient this rule used to mirror is gone;
+    // this is now the only implementation of it.
     const search = new URLSearchParams();
     if (params?.folderId) search.set("folderId", params.folderId);
     else search.set("all", "true");
