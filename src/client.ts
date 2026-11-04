@@ -444,10 +444,6 @@ export class DiagramzuClient {
     }
   }
 
-  remove(id: string): Promise<void> {
-    return this.req(`/api/spaces/${this.cfg.spaceId}/diagrams/${id}`, { method: "DELETE" });
-  }
-
   listVersions(diagramId: string, params: { limit?: number; offset?: number }): Promise<{
     items: Array<{
       id: string;
