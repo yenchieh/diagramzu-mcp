@@ -3,7 +3,6 @@
 import type { DiagramzuClient } from "../client.js";
 import type { ToolRegistry } from "../registry.js";
 import { describeSpaces } from "../spaceResolver.js";
-import { scoped, withSpaceFooter } from "../spaceScope.js";
 
 export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(

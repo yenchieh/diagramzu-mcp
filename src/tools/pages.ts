@@ -16,7 +16,7 @@ import {
   pageResult,
   parseEdits,
 } from "../pageFailures.js";
-import { scoped, withSpace, withSpaceFooter } from "../spaceScope.js";
+import { scoped, withSpace } from "../spaceScope.js";
 
 export function register(server: ToolRegistry, client: DiagramzuClient): void {
   // ── card 164: Markdown pages ───────────────────────────────────────────────
