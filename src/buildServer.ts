@@ -6,6 +6,7 @@ import {
 import type { DiagramzuClient } from "./client.js";
 import { SERVER_INSTRUCTIONS } from "./instructions.js";
 import { registerTools } from "./tools.js";
+import { SERVER_VERSION } from "./version.js";
 
 interface ToolReg {
   name: string;
@@ -26,10 +27,14 @@ interface ToolReg {
  * This is the single source of truth for the tool wiring — both transports
  * above reuse THIS function, so neither can drift from the other. The in-Nuxt
  * server it used to mirror is gone.
+ *
+ * CARD 247 — the `version` an `initialize` returns is `SERVER_VERSION`, read
+ * from this package's own `package.json`. It was the literal `"0.0.1"` while
+ * the manifest said `0.1.1`; no version literal belongs in this file.
  */
 export function buildServer(client: DiagramzuClient): Server {
   const server = new Server(
-    { name: "diagramzu", version: "0.0.1" },
+    { name: "diagramzu", version: SERVER_VERSION },
     { capabilities: { tools: {} }, instructions: SERVER_INSTRUCTIONS },
   );
 
