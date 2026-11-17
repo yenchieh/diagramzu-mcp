@@ -221,13 +221,13 @@ export async function pageResult(
     if (explained && "refusal" in explained) {
       return { content: [{ type: "text", text: withSpaceFooter(annotate(explained.refusal), c) }] };
     }
-    if (explained && "error" in explained) throw new Error(annotate(explained.error));
+    if (explained && "error" in explained) throw new Error(annotate(explained.error), { cause: e });
     // A validation error the handler raised itself — an unmatched edit, a bad
     // argument — is rethrown with its own wording, but it still has to carry
     // the snapshot note: the RETRY refusal is precisely the path that leaves a
     // snapshot behind.
     const extra = footnote?.();
-    if (extra && e instanceof Error) throw new Error(annotate(e.message));
+    if (extra && e instanceof Error) throw new Error(annotate(e.message), { cause: e });
     throw e;
   }
 }
