@@ -358,18 +358,23 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       }
       const res = await c.update(id, body);
       if (res.status === "proposed") {
+        const proposed = [
+          "Change proposed — NOT applied yet. This workspace requires human " +
+          "approval before an agent's diagram changes go live. A reviewer must " +
+          "approve it here:",
+          // Labelled like every other URL this server prints.
+          `Open (space members only): ${c.diagramUrl(id)}`,
+          `(Proposal id: ${res.proposalId ?? ""})`,
+        ];
+        // Approving a proposal does not re-validate, so a warning dropped here
+        // is lost: the reviewer would approve an unchecked diagram.
+        if (res.warnings && res.warnings.length) {
+          proposed.push("", "Warnings:", ...res.warnings.map((w) => `- ${w}`));
+        }
         return {
           content: [{
             type: "text",
-            text: withSpaceFooter(
-              "Change proposed — NOT applied yet. This workspace requires human " +
-              "approval before an agent's diagram changes go live. A reviewer must " +
-              "approve it here:\n" +
-              // Labelled like every other URL this server prints.
-              `Open (space members only): ${c.diagramUrl(id)}` +
-              "\n(Proposal id: " + (res.proposalId ?? "") + ")",
-              c,
-            ),
+            text: withSpaceFooter(proposed.join("\n"), c),
           }],
         };
       }
