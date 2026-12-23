@@ -367,6 +367,7 @@ export class DiagramzuClient {
     warnings?: string[];
     status?: string;
     proposalId?: string;
+    versionLabel?: string | null;
   }> {
     return this.req(`/api/spaces/${this.cfg.spaceId}/diagrams/${id}`, {
       method: "PATCH",

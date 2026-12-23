@@ -366,6 +366,12 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
           `Open (space members only): ${c.diagramUrl(id)}`,
           `(Proposal id: ${res.proposalId ?? ""})`,
         ];
+        // The label the SERVER stored, never the argument: a label sent
+        // without createVersion is dropped there, and echoing the request
+        // would promise a snapshot name the approval will not use.
+        if (res.versionLabel) {
+          proposed.push(`Approving keeps the current version as: ${res.versionLabel}`);
+        }
         // Approving a proposal does not re-validate, so a warning dropped here
         // is lost: the reviewer would approve an unchecked diagram.
         if (res.warnings && res.warnings.length) {
