@@ -6,10 +6,8 @@ export interface ToolHandler {
 }
 
 /**
- * A tool's behaviour hints. The Claude Connectors Directory requires every tool
- * to carry `readOnlyHint` on a read or `destructiveHint` on a writer, so this
- * union has no branch that carries neither: a writer added without a
- * `destructiveHint` does not compile.
+ * A tool's behaviour hints. No branch carries neither, so a writer added
+ * without a `destructiveHint` does not compile.
  */
 export type ToolHints =
   | { readOnlyHint: true }
@@ -28,12 +26,9 @@ export interface ToolRegistry {
 }
 
 /**
- * The one `tools/list` projection of a registered tool.
- *
- * Both publishers call it — `buildServer()`'s ListTools handler and mcp-svc's
- * static server card — so the card cannot serve a tool shape the live list does
- * not. The title is emitted twice on purpose: `title` is where MCP 2025-06-18
- * and later read it, `annotations.title` is where older clients do.
+ * The one `tools/list` projection of a registered tool, called by both
+ * publishers. `title` is emitted twice: newer clients read the top-level one,
+ * older clients `annotations.title`.
  */
 export function toolDescriptor(name: string, spec: ToolSpec) {
   return {

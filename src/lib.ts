@@ -24,8 +24,6 @@ export type {
   TokenSpace,
 } from "./client.js";
 export { registerTools } from "./tools.js";
-// The single tools/list projection, so mcp-svc's static server card serves the
-// same shape — title and hints included — as a live tools/list.
 export { toolDescriptor } from "./registry.js";
 export type { ToolHandler, ToolHints, ToolRegistry, ToolSpec } from "./registry.js";
 export { applyPageEdits, normalizePageText, pageOutline, pageSection } from "./pageText.js";
