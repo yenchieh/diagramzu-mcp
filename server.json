@@ -2,8 +2,18 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "ai.diagramzu/mcp",
   "title": "DiagramZu",
-  "description": "Let Claude, Cursor, or ChatGPT author Mermaid diagrams your team can read and share.",
+  "description": "Your AI draws Mermaid diagrams and saves them where your team can open, comment on and share them.",
   "version": "0.1.2",
+  "websiteUrl": "https://diagramzu.ai",
+  "icons": [
+    {
+      "src": "https://diagramzu.ai/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/yenchieh/diagramzu-mcp",
     "source": "github"
