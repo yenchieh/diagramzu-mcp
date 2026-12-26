@@ -24,6 +24,8 @@ export type {
   TokenSpace,
 } from "./client.js";
 export { registerTools } from "./tools.js";
+export { toolDescriptor } from "./registry.js";
+export type { ToolHandler, ToolHints, ToolRegistry, ToolSpec } from "./registry.js";
 export { applyPageEdits, normalizePageText, pageOutline, pageSection } from "./pageText.js";
 export type { EditResult, PageEdit, PageHeading, SectionResult } from "./pageText.js";
 export { SERVER_INSTRUCTIONS } from "./instructions.js";

@@ -5,15 +5,14 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import type { DiagramzuClient } from "./client.js";
 import { SERVER_INSTRUCTIONS } from "./instructions.js";
+import { toolDescriptor, type ToolHandler, type ToolSpec } from "./registry.js";
 import { registerTools } from "./tools.js";
 import { SERVER_VERSION } from "./version.js";
 
 interface ToolReg {
   name: string;
-  spec: { description: string; inputSchema: Record<string, unknown> };
-  handler: (
-    args: Record<string, unknown>,
-  ) => Promise<{ content: { type: "text"; text: string }[] }>;
+  spec: ToolSpec;
+  handler: ToolHandler;
 }
 
 /**
@@ -49,11 +48,7 @@ export function buildServer(client: DiagramzuClient): Server {
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: tools.map((t) => ({
-      name: t.name,
-      description: t.spec.description,
-      inputSchema: t.spec.inputSchema,
-    })),
+    tools: tools.map((t) => toolDescriptor(t.name, t.spec)),
   }));
 
   server.setRequestHandler(CallToolRequestSchema, async (req) => {

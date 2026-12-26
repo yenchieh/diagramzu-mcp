@@ -1,19 +1,41 @@
 // The shape `registerTools` and every per-resource module registers against.
-//
-// It lives in its OWN file, which the card did not ask for, because the six
-// tool modules and tools.ts all need it: leaving it in tools.ts would make
-// every module import a type from the file that imports them back. The cycle
-// is type-only and TypeScript erases it, so it would have compiled and run —
-// which is exactly why it is worth not writing. Nothing else changed: both
-// interfaces are byte-identical to the ones tools.ts declared, now exported.
+// It lives in its own file because the six tool modules and tools.ts all need
+// it, and tools.ts imports those modules back.
 export interface ToolHandler {
   (args: Record<string, unknown>): Promise<{ content: { type: "text"; text: string }[] }>;
 }
 
+/**
+ * A tool's behaviour hints. No branch carries neither, so a writer added
+ * without a `destructiveHint` does not compile.
+ */
+export type ToolHints =
+  | { readOnlyHint: true }
+  | { readOnlyHint: false; destructiveHint: boolean };
+
+export interface ToolSpec {
+  /** Short human name for a client's tool list, e.g. "Update diagram". */
+  title: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+  annotations: ToolHints;
+}
+
 export interface ToolRegistry {
-  registerTool: (
-    name: string,
-    spec: { description: string; inputSchema: Record<string, unknown> },
-    handler: ToolHandler,
-  ) => void;
+  registerTool: (name: string, spec: ToolSpec, handler: ToolHandler) => void;
+}
+
+/**
+ * The one `tools/list` projection of a registered tool, called by both
+ * publishers. `title` is emitted twice: newer clients read the top-level one,
+ * older clients `annotations.title`.
+ */
+export function toolDescriptor(name: string, spec: ToolSpec) {
+  return {
+    name,
+    title: spec.title,
+    description: spec.description,
+    inputSchema: spec.inputSchema,
+    annotations: { title: spec.title, ...spec.annotations },
+  };
 }

@@ -8,6 +8,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "list_comments",
     {
+      title: "List comments",
+      annotations: { readOnlyHint: true },
       description:
         "List comments on a diagram, oldest first. Returns id, parentId (null for a top-level comment), nodeId (the pinned node, if any), author, resolved state, and a body snippet. Use nodeId to fetch only the thread pinned to one node.",
       inputSchema: {
@@ -47,6 +49,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "add_comment",
     {
+      title: "Add comment",
+      annotations: { readOnlyHint: false, destructiveHint: false },
       description:
         "Post a comment on a diagram. Pass nodeId to pin it to a specific node, or parentId to reply to an existing top-level comment (threads are one level deep). The author is the API token's owner. Use this to leave structured review findings a human will see on the diagram.",
       inputSchema: {

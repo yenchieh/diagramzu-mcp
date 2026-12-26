@@ -379,9 +379,8 @@ export class DiagramzuClient {
     });
   }
 
-  analyze(id: string, opts?: { postAsComments?: boolean }): Promise<{ text: string }> {
-    const qs = opts?.postAsComments ? "?postAsComments=true" : "";
-    return this.req(`/api/spaces/${this.cfg.spaceId}/diagrams/${id}/analysis${qs}`);
+  analyze(id: string): Promise<{ text: string }> {
+    return this.req(`/api/spaces/${this.cfg.spaceId}/diagrams/${id}/analysis`);
   }
 
   listComments(
