@@ -106,9 +106,9 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
     "get_diagram",
     {
       description:
-        "Fetch one diagram by id. Returns its title, description (the agent's brief), its recorded reasons, mermaid source code, and its URL in the app — which only members of this Space can open. " +
+        "Fetch one diagram by id. Returns its title, description (the agent's brief), its recorded reasons (members only: why the diagram is the way it is and what has already been decided), mermaid source code, and its URL in the app — which only members of this Space can open. " +
         "If the diagram already has a public link, that link is reported separately on a `Share (public, read-only):` line; a public link is minted by a person, from the diagram's Share button. " +
-        "Read the description and the reasons before editing — they say what the diagram is for, why it is the way it is, and what has already been decided.",
+        "Read the description before editing — it tells you what the diagram is for and when to update it.",
       inputSchema: {
         type: "object",
         properties: withSpace({ id: { type: "string", description: "Diagram UUID" } }),
@@ -197,7 +197,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
           reasons: {
             type: "string",
             description:
-              "Why this design or this change exists, in Markdown (≤20,000 chars). Members only: never shown to share-link viewers and never exported. The value you send REPLACES the stored text, so call get_diagram first and send what is already there plus your addition. Send it in the same call as the change it explains, because where proposal review is on, a later update_diagram call replaces the whole pending proposal.",
+              "Why this design or this change exists, in Markdown, up to 20,000 chars. Members only: it is never shown to share-link viewers and never exported. The field holds one whole text and the value sent here becomes that text, so whatever is left out of it is gone; get_diagram returns the text stored now. Where proposal review is on, a later update_diagram call replaces the whole pending proposal, so reasons sent in a call of their own do not join the change they explain.",
           },
           folderId: {
             type: "string",
@@ -324,7 +324,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
           reasons: {
             type: "string",
             description:
-              "Why this design or this change exists, in Markdown (≤20,000 chars). Members only: never shown to share-link viewers and never exported. The value you send REPLACES the stored text, so call get_diagram first and send what is already there plus your addition. Send it in the same call as the change it explains, because where proposal review is on, a later update_diagram call replaces the whole pending proposal.",
+              "Why this design or this change exists, in Markdown, up to 20,000 chars. Members only: it is never shown to share-link viewers and never exported. The field holds one whole text and the value sent here becomes that text, so whatever is left out of it is gone; get_diagram returns the text stored now. Where proposal review is on, a later update_diagram call replaces the whole pending proposal, so reasons sent in a call of their own do not join the change they explain.",
           },
           folderId: {
             type: "string",
