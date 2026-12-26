@@ -189,7 +189,7 @@ function explainPageFailure(err: unknown): PageFailure {
  *
  * It does two things that must not be left to four copies: it appends the
  * workspace footer to EVERY outcome, success and refusal alike (card 160's
- * promise in SERVER_INSTRUCTIONS step 6, which `analyze_diagram` once broke),
+ * promise in SERVER_INSTRUCTIONS, which `analyze_diagram` once broke),
  * and it applies the refusal/error split above. A validation error the handler
  * raises itself is not a `DiagramzuApiError`, so it passes straight through
  * with its own wording.

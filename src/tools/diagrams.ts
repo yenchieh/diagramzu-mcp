@@ -197,7 +197,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
           reasons: {
             type: "string",
             description:
-              "Why this design or this change exists, in Markdown (≤20,000 chars). Members only — never shown to share-link viewers and never exported. Send it in the SAME call as the change it explains: where proposal review is on, a later update_diagram call replaces the whole pending proposal. Call get_diagram first and keep what people have already written there.",
+              "Why this design or this change exists, in Markdown (≤20,000 chars). Members only: never shown to share-link viewers and never exported. The value you send REPLACES the stored text, so call get_diagram first and send what is already there plus your addition. Send it in the same call as the change it explains, because where proposal review is on, a later update_diagram call replaces the whole pending proposal.",
           },
           folderId: {
             type: "string",
@@ -324,7 +324,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
           reasons: {
             type: "string",
             description:
-              "Why this design or this change exists, in Markdown (≤20,000 chars). Members only — never shown to share-link viewers and never exported. Send it in the SAME call as the change it explains: where proposal review is on, a later update_diagram call replaces the whole pending proposal. Call get_diagram first and keep what people have already written there.",
+              "Why this design or this change exists, in Markdown (≤20,000 chars). Members only: never shown to share-link viewers and never exported. The value you send REPLACES the stored text, so call get_diagram first and send what is already there plus your addition. Send it in the same call as the change it explains, because where proposal review is on, a later update_diagram call replaces the whole pending proposal.",
           },
           folderId: {
             type: "string",
@@ -388,6 +388,13 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
           "A later update_diagram call REPLACES this pending proposal in every " +
             "field, so send any follow-up — reasons included — as one call, not two.",
         ];
+        // The applied path can read the stored reasons; this reply cannot, so
+        // it is worded to be true whether or not the diagram has any.
+        if (body.code !== undefined && body.reasons === undefined) {
+          proposed.push(
+            "This proposal changes the code and sends no reasons. If the diagram has recorded reasons, check they still describe the drawing — approving this does not update them.",
+          );
+        }
         // The label the SERVER stored, never the argument: a label sent
         // without createVersion is dropped there, and echoing the request
         // would promise a snapshot name the approval will not use.
@@ -455,7 +462,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       const opts = typeof args.postAsComments === "boolean" ? { postAsComments: args.postAsComments } : undefined;
       const { text } = await c.analyze(id, opts);
       // This was the ONE return of nineteen that a footer sweep missed, while
-      // SERVER_INSTRUCTIONS step 6 tells the agent every result carries it.
+      // SERVER_INSTRUCTIONS promises that every result names its workspace.
       // mcpSpaceFooter.test.ts walks EVERY space-scoped tool through
       // registerTools and requires it, so the next tool cannot be missed.
       return { content: [{ type: "text", text: withSpaceFooter(text, c) }] };

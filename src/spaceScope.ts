@@ -65,7 +65,7 @@ export async function scoped(
   // and naming the default's id EXPLICITLY. The short-circuit below must not
   // return the client before anything has looked at reachability — otherwise an
   // agent that spells out the id, which is exactly what SERVER_INSTRUCTIONS
-  // step 6 asks of it, gets a bare 401 while an agent that omits the argument
+  // asks of it, gets a bare 401 while an agent that omits the argument
   // gets the message. Same dead token, same remedy, two different experiences
   // depending on how explicit the agent was.
   //
@@ -99,7 +99,7 @@ export async function scoped(
     throw new Error("`space` must be a string: a workspace id, slug, or exact name.");
   }
   // An agent that passes `space` on EVERY call (the behaviour
-  // SERVER_INSTRUCTIONS step 6 asks for when several workspaces are reachable)
+  // SERVER_INSTRUCTIONS asks for when several workspaces are reachable)
   // would otherwise pay for a /api/token/spaces round trip per tool call even
   // when it names the workspace we are already pointed at. Short-circuit that.
   //
