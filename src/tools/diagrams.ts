@@ -15,6 +15,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "list_diagrams",
     {
+      title: "List diagrams",
+      annotations: { readOnlyHint: true },
       description:
         "List diagrams in the configured Space (every folder, newest first by default). " +
         "Use this BEFORE create_diagram to check whether a diagram with the target purpose already exists — " +
@@ -79,6 +81,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "list_folders",
     {
+      title: "List folders",
+      annotations: { readOnlyHint: true },
       description:
         "List every folder in the configured Space, ordered by name. Returns id and full path (e.g. 'Infra/AWS' for a nested folder). " +
         "Use this BEFORE create_diagram or update_diagram when you want to place a diagram in a meaningful folder — " +
@@ -105,6 +109,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "get_diagram",
     {
+      title: "Get diagram",
+      annotations: { readOnlyHint: true },
       description:
         "Fetch one diagram by id. Returns its title, description (the agent's brief), mermaid source code, and its URL in the app — which only members of this Space can open. " +
         "If the diagram already has a public link, that link is reported separately on a `Share (public, read-only):` line; a public link is minted by a person, from the diagram's Share button. " +
@@ -148,6 +154,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "create_diagram",
     {
+      title: "Create diagram",
+      annotations: { readOnlyHint: false, destructiveHint: false },
       description:
         "Create a new diagram in the Space. Returns its id and its URL in the app, which only members of this Space can open — it is NOT a shareable link. " +
         "To show the diagram to anyone outside the Space, someone in the Space opens it in DiagramZu and uses its Share button, which mints a public read-only link. " +
@@ -252,6 +260,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "update_diagram",
     {
+      title: "Update diagram",
+      annotations: { readOnlyHint: false, destructiveHint: true },
       description:
         "Update an existing diagram's title, description, mermaid source, visual style preset, and/or layout style options. " +
         "When rewriting the source, keep or restore `class` assignments using the role names from this server's instructions so the diagram stays color-grouped." +
@@ -402,6 +412,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "analyze_diagram",
     {
+      title: "Analyze diagram structure",
+      annotations: { readOnlyHint: true },
       description:
         "Analyze a stored flowchart diagram's structure (nodes, edges, subgraphs) and return actionable findings — orphan nodes, over-connected hubs, cycles, disconnected clusters, and grouping suggestions. Flowchart diagrams only. " +
         "The findings are returned to you and nothing is written to the diagram; to leave one on the diagram for a human, call add_comment.",

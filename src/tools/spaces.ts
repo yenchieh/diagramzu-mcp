@@ -8,6 +8,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "list_spaces",
     {
+      title: "List workspaces",
+      annotations: { readOnlyHint: true },
       description:
         "List every workspace this connection can act in. Returns each workspace's id, slug, name, your role, " +
         "and which one is the default (the workspace used when a tool is called without `space`). " +

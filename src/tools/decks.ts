@@ -8,6 +8,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "list_decks",
     {
+      title: "List decks",
+      annotations: { readOnlyHint: true },
       description:
         "List presentation decks in the configured Space, newest-edited first. A deck is an ordered set of existing diagrams shown as a slideshow. Returns each deck's id, title, and slide count.",
       inputSchema: { type: "object", properties: withSpace({}), additionalProperties: false },
@@ -28,6 +30,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "get_deck",
     {
+      title: "Get deck",
+      annotations: { readOnlyHint: true },
       description:
         "Fetch one deck by id. Returns its title, description, and the ordered list of slides (each slide is a diagram id + title in presentation order).",
       inputSchema: {
@@ -58,6 +62,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "create_deck",
     {
+      title: "Create deck",
+      annotations: { readOnlyHint: false, destructiveHint: false },
       description:
         "Create a presentation deck from existing diagrams. Pass `slides` as the complete ordered list of diagram ids — the deck plays them as a slideshow in that order. Typical flow: create_diagram for each slide, collect the returned ids, then create_deck with those ids in presentation order. Returns the deck id and the present URL, which only members of this Space can open — it is NOT a shareable link. To share the deck outside the Space, someone in the Space opens it in DiagramZu and uses its Share button, which mints a public read-only presentation link. Diagram ids must already exist in this Space (use list_diagrams to find them).",
       inputSchema: {
@@ -104,6 +110,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "update_deck",
     {
+      title: "Update deck",
+      annotations: { readOnlyHint: false, destructiveHint: true },
       description:
         "Update a deck's title, description, and/or slide order. `slides` is DECLARATIVE: pass the complete desired ordered list of diagram ids — reorder, add, and remove are all expressed by sending the new full list (any id omitted is removed from the deck; new ids are appended in the order given). Returns the deck id and the present URL, which only members of this Space can open — it is NOT a shareable link. To share the deck outside the Space, someone in the Space opens it in DiagramZu and uses its Share button, which mints a public read-only link.",
       inputSchema: {

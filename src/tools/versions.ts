@@ -9,6 +9,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "list_versions",
     {
+      title: "List versions",
+      annotations: { readOnlyHint: true },
       description:
         "List manual snapshots of a diagram, newest first. Returns id, label, title, createdAt, and createdBy for each.",
       inputSchema: {
@@ -45,6 +47,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "get_version",
     {
+      title: "Get version",
+      annotations: { readOnlyHint: true },
       description:
         "Fetch one snapshot by id. Returns its title, mermaid source code, and metadata. Read-only — restore is human-only in the UI.",
       inputSchema: {

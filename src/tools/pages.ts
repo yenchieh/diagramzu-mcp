@@ -31,6 +31,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "list_pages",
     {
+      title: "List pages",
+      annotations: { readOnlyHint: true },
       description:
         "List the workspace's Markdown pages, most recently edited first. Returns each page's id, " +
         "title, revision, last-edit time, who edited it, and a short snippet — never the full body; " +
@@ -133,6 +135,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "get_page",
     {
+      title: "Get page",
+      annotations: { readOnlyHint: true },
       description:
         "Fetch one Markdown page by id. Returns its body, its `revision` — pass that as " +
         "`baseRevision` when replacing the whole body — its language, who edited it last, and its " +
@@ -236,6 +240,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "create_page",
     {
+      title: "Create page",
+      annotations: { readOnlyHint: false, destructiveHint: false },
       description:
         "Create a Markdown page in the workspace — a design write-up, a decision record, a runbook, " +
         "the prose a diagram cannot carry. The title comes from the body (front-matter `title`, else " +
@@ -302,6 +308,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
     "update_page",
     {
+      title: "Update page",
+      annotations: { readOnlyHint: false, destructiveHint: true },
       description:
         "Update a Markdown page. EXACTLY ONE body mode, and `edits` is the one to reach for: each " +
         "edit replaces an `oldText` that must appear exactly once in the page, so a change to one " +
