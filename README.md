@@ -8,24 +8,36 @@ You author diagrams by talking to your AI — it stores them in your Space at `d
 
 > Available in the official [MCP Registry](https://registry.modelcontextprotocol.io) as `ai.diagramzu/mcp`.
 
-## 1. Get a token
+## 1. Sign up
 
-Sign up at [diagramzu.ai](https://diagramzu.ai), then create an API token at [diagramzu.ai/app/settings/connections](https://diagramzu.ai/app/settings/connections). Tokens look like `dz_live_…` and are scoped to one Space — no separate space-id needed.
+Sign up at [diagramzu.ai](https://diagramzu.ai). Claude Code and Claude sign in from the client itself; the other clients need an API token from [diagramzu.ai/app/settings/connections](https://diagramzu.ai/app/settings/connections). Tokens look like `dz_live_…` and are scoped to one Space — no separate space-id needed.
 
 ## 2. Connect your client
 
-The hosted server is the easy path: no install, no build. Just paste a config.
+The hosted server is the easy path: no install, no build.
 
-### Claude Code
+### Claude Code — sign in, no token
+
+```bash
+claude mcp add --scope user --transport http diagramzu https://mcp.diagramzu.ai/mcp
+```
+
+Then open Claude Code (restart it if it was already open), type `/mcp`, choose `diagramzu` and sign in. The browser page says claude.ai; that is Claude Code. No token.
+
+### Claude on the web or desktop — sign in, no token
+
+Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) — the page is titled Plugins. Press **Add**, then **Add custom connector**, paste `https://mcp.diagramzu.ai/mcp` as the Server URL and press **Continue**. Leave the name and the detected OAuth sign-in as they are, press **Add**, then pick a workspace and press **Allow access**.
+
+### Claude Code with an API token (scripts, CI)
 
 ```bash
 claude mcp add --scope user --transport http diagramzu https://mcp.diagramzu.ai/mcp \
   --header "Authorization: Bearer dz_live_xxx"
 ```
 
-### Claude Desktop, Cursor, Windsurf, Cline
+### Cursor, Windsurf, Cline
 
-Add to your client's MCP config (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS for Claude Desktop, `~/.cursor/mcp.json` for Cursor, etc.):
+Add to your client's MCP config (`~/.cursor/mcp.json` for Cursor, and the equivalent file for the others):
 
 ```json
 {
