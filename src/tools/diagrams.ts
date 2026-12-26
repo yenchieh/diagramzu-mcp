@@ -404,16 +404,11 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
     {
       description:
         "Analyze a stored flowchart diagram's structure (nodes, edges, subgraphs) and return actionable findings — orphan nodes, over-connected hubs, cycles, disconnected clusters, and grouping suggestions. Flowchart diagrams only. " +
-        "Set postAsComments: true to also persist each finding as a comment on the diagram (node-pinned where the finding names a single node) so a human reviewer sees them on the diagram surface.",
+        "The findings are returned to you and nothing is written to the diagram; to leave one on the diagram for a human, call add_comment.",
       inputSchema: {
         type: "object",
         properties: withSpace({
           id: { type: "string", description: "Diagram UUID" },
-          postAsComments: {
-            type: "boolean",
-            description:
-              "If true, persist each finding as a comment on the diagram instead of only returning ephemeral prose.",
-          },
         }),
         required: ["id"],
         additionalProperties: false,
@@ -423,8 +418,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       const c = await scoped(client, args);
       const id = String(args.id ?? "");
       if (!id) throw new Error("id is required");
-      const opts = typeof args.postAsComments === "boolean" ? { postAsComments: args.postAsComments } : undefined;
-      const { text } = await c.analyze(id, opts);
+      const { text } = await c.analyze(id);
       // This was the ONE return of nineteen that a footer sweep missed, while
       // SERVER_INSTRUCTIONS step 6 tells the agent every result carries it.
       // mcpSpaceFooter.test.ts walks EVERY space-scoped tool through
