@@ -159,7 +159,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       description:
         "Create a new diagram in the Space. Returns its id and its URL in the app, which only members of this Space can open — it is NOT a shareable link. " +
         "To show the diagram to anyone outside the Space, someone in the Space opens it in DiagramZu and uses its Share button, which mints a public read-only link. " +
-        "See this server's instructions for diagram-type selection and `class` role names (`edge`/`core`/`data`/`accent`/`muted`) for color-grouping.",
+        "Nodes can be color-grouped with `class` assignments to these roles: `edge` (default), `core`, `data`, `accent`, `muted`; DiagramZu supplies the colors.",
       inputSchema: {
         type: "object",
         properties: withSpace({
@@ -264,10 +264,10 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       annotations: { readOnlyHint: false, destructiveHint: true },
       description:
         "Update an existing diagram's title, description, mermaid source, visual style preset, and/or layout style options. " +
-        "When rewriting the source, keep or restore `class` assignments using the role names from this server's instructions so the diagram stays color-grouped." +
+        "`class` assignments left out of the new source are lost, and with them the color-grouping." +
         " In a workspace with proposal review enabled, your change is recorded as a " +
         "proposal pending human approval rather than applied to the live diagram — " +
-        "in that case tell the user you've proposed the change and share the review URL.",
+        "the result then says so and carries the review URL.",
       inputSchema: {
         type: "object",
         properties: withSpace({
@@ -431,10 +431,6 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       const id = String(args.id ?? "");
       if (!id) throw new Error("id is required");
       const { text } = await c.analyze(id);
-      // This was the ONE return of nineteen that a footer sweep missed, while
-      // SERVER_INSTRUCTIONS step 6 tells the agent every result carries it.
-      // mcpSpaceFooter.test.ts walks EVERY space-scoped tool through
-      // registerTools and requires it, so the next tool cannot be missed.
       return { content: [{ type: "text", text: withSpaceFooter(text, c) }] };
     },
   );
