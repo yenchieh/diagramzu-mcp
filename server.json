@@ -3,7 +3,7 @@
   "name": "ai.diagramzu/mcp",
   "title": "DiagramZu",
   "description": "Let Claude, Cursor, or ChatGPT author Mermaid diagrams your team can read and share.",
-  "version": "0.0.3",
+  "version": "0.1.2",
   "repository": {
     "url": "https://github.com/yenchieh/diagramzu-mcp",
     "source": "github"
