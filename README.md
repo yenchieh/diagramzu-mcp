@@ -26,7 +26,7 @@ Then open Claude Code (restart it if it was already open), type `/mcp`, choose `
 
 ### Claude on the web or desktop — sign in, no token
 
-Open [DiagramZu in Claude's directory](https://claude.ai/directory/connectors/diagramzu), add it and press **Connect**. On the DiagramZu page that opens, pick the default workspace and press **Allow access**; Claude then shows **Connected**. On Team and Enterprise an Owner adds the connector for the organization.
+Open [DiagramZu in Claude's directory](https://claude.ai/directory/connectors/diagramzu) and press **Connect to Claude**, **Add** or **Connect**, whichever the page shows. Sign in to DiagramZu, or create a free account, pick the default workspace and press **Allow access**. DiagramZu is then in your connectors, with no **Connect** button. On Team and Enterprise an Owner adds the connector for the organization. ([Anthropic's own steps](https://claude.com/docs/connectors/getting-started))
 
 If your Claude does not show the directory, add the server by hand instead: **Add custom connector**, paste `https://mcp.diagramzu.ai/mcp`, and expect a warning that Anthropic has not verified it.
 
