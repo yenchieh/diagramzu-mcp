@@ -106,9 +106,9 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
     "get_diagram",
     {
       description:
-        "Fetch one diagram by id. Returns its title, description (the agent's brief), mermaid source code, and its URL in the app — which only members of this Space can open. " +
+        "Fetch one diagram by id. Returns its title, description (the agent's brief), its recorded reasons, mermaid source code, and its URL in the app — which only members of this Space can open. " +
         "If the diagram already has a public link, that link is reported separately on a `Share (public, read-only):` line; a public link is minted by a person, from the diagram's Share button. " +
-        "Read the description before editing — it tells you what the diagram is for and when to update it.",
+        "Read the description and the reasons before editing — they say what the diagram is for, why it is the way it is, and what has already been decided.",
       inputSchema: {
         type: "object",
         properties: withSpace({ id: { type: "string", description: "Diagram UUID" } }),
@@ -125,6 +125,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       const share = await c.lookupActiveShare(diagram.id);
       const sections = [`# ${diagram.title}`];
       if (diagram.description) sections.push(`> ${diagram.description}`);
+      if (diagram.reasons) sections.push(`## Why\n\n${diagram.reasons}`);
       const agentLine = agentTokenLine(diagram.updatedActor);
       if (agentLine) sections.push(agentLine);
       // THREE states, not two. The negative sentence is printed ONLY when the
@@ -193,6 +194,11 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
             description:
               "Overall purpose of the diagram (≤1000 chars). Shown to share-link viewers and surfaced back to the agent as the diagram's brief — write this before generating the code.",
           },
+          reasons: {
+            type: "string",
+            description:
+              "Why this design or this change exists, in Markdown (≤20,000 chars). Members only — never shown to share-link viewers and never exported. Send it in the SAME call as the change it explains: where proposal review is on, a later update_diagram call replaces the whole pending proposal. Call get_diagram first and keep what people have already written there.",
+          },
           folderId: {
             type: "string",
             description:
@@ -210,6 +216,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
         style?: string;
         styleOptions?: Record<string, unknown>;
         description?: string | null;
+        reasons?: string | null;
         folderId?: string;
       } = {};
       if (typeof args.title === "string") body.title = args.title;
@@ -219,6 +226,10 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
         body.styleOptions = args.styleOptions as Record<string, unknown>;
       }
       if (typeof args.description === "string") body.description = args.description;
+      // A blank string is dropped rather than sent. Where proposal review is
+      // on, an empty `reasons` is still a content field, so it would upsert a
+      // proposal that REPLACES whatever was pending.
+      if (typeof args.reasons === "string" && args.reasons.trim() !== "") body.reasons = args.reasons;
       if (typeof args.folderId === "string") body.folderId = args.folderId;
       let created: Awaited<ReturnType<typeof c.create>>;
       try {
@@ -310,6 +321,11 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
             description:
               "Optional short label for the snapshot taken when createVersion is true (max 80 chars).",
           },
+          reasons: {
+            type: "string",
+            description:
+              "Why this design or this change exists, in Markdown (≤20,000 chars). Members only — never shown to share-link viewers and never exported. Send it in the SAME call as the change it explains: where proposal review is on, a later update_diagram call replaces the whole pending proposal. Call get_diagram first and keep what people have already written there.",
+          },
           folderId: {
             type: "string",
             description:
@@ -330,6 +346,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
         style?: string;
         styleOptions?: Record<string, unknown>;
         description?: string | null;
+        reasons?: string | null;
         createVersion?: boolean;
         versionLabel?: string;
         folderId?: string;
@@ -341,6 +358,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
         body.styleOptions = args.styleOptions as Record<string, unknown>;
       }
       if (typeof args.description === "string") body.description = args.description;
+      // Blank is dropped — see create_diagram.
+      if (typeof args.reasons === "string" && args.reasons.trim() !== "") body.reasons = args.reasons;
       if (typeof args.createVersion === "boolean") body.createVersion = args.createVersion;
       if (typeof args.versionLabel === "string") body.versionLabel = args.versionLabel;
       if (typeof args.folderId === "string") body.folderId = args.folderId;
@@ -350,10 +369,11 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
         body.style === undefined &&
         body.styleOptions === undefined &&
         body.description === undefined &&
+        body.reasons === undefined &&
         body.folderId === undefined
       ) {
         throw new Error(
-          "Provide at least one of title, code, style, styleOptions, description, or folderId.",
+          "Provide at least one of title, code, style, styleOptions, description, reasons, or folderId.",
         );
       }
       const res = await c.update(id, body);
@@ -365,6 +385,8 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
           // Labelled like every other URL this server prints.
           `Open (space members only): ${c.diagramUrl(id)}`,
           `(Proposal id: ${res.proposalId ?? ""})`,
+          "A later update_diagram call REPLACES this pending proposal in every " +
+            "field, so send any follow-up — reasons included — as one call, not two.",
         ];
         // The label the SERVER stored, never the argument: a label sent
         // without createVersion is dropped there, and echoing the request
@@ -386,6 +408,13 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       }
       const diagramId = res.diagram?.id ?? id;
       const lines = [`Updated: ${diagramId}`];
+      // A drawing that has moved past its reasons is a case we met for real.
+      // Said only on the applied path: a proposal's reply carries no diagram.
+      if (body.code !== undefined && body.reasons === undefined && res.diagram?.reasons) {
+        lines.push(
+          "This diagram has recorded reasons and this call did not change them — check they still describe the drawing.",
+        );
+      }
       if (res.versionId) lines.push(`Snapshot: ${res.versionId}`);
       lines.push(`Open (space members only): ${c.diagramUrl(diagramId)}`);
       // Same three-state lookup. This tool has never printed a NEGATIVE line, so

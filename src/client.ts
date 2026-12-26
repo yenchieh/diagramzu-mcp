@@ -74,6 +74,8 @@ export interface Diagram {
   spaceId: string;
   title: string;
   description?: string | null;
+  /** Card 347 — why the diagram looks the way it does. Members-only. */
+  reasons?: string | null;
   code: string;
   createdBy: string;
   createdAt: string;
@@ -351,7 +353,7 @@ export class DiagramzuClient {
     return this.req(`/api/spaces/${this.cfg.spaceId}/diagrams/${id}`);
   }
 
-  create(body: { title?: string; code?: string; style?: string; styleOptions?: Record<string, unknown>; description?: string | null; folderId?: string }): Promise<{ diagram: Diagram; warnings?: string[] }> {
+  create(body: { title?: string; code?: string; style?: string; styleOptions?: Record<string, unknown>; description?: string | null; reasons?: string | null; folderId?: string }): Promise<{ diagram: Diagram; warnings?: string[] }> {
     return this.req(`/api/spaces/${this.cfg.spaceId}/diagrams`, {
       method: "POST",
       body: JSON.stringify(body),
@@ -362,7 +364,9 @@ export class DiagramzuClient {
     id: string,
     body: Record<string, unknown>,
   ): Promise<{
-    diagram?: { id: string };
+    // `reasons` rides along so update_diagram can say when a code change left
+    // the recorded reasons behind; an older go-api simply omits it.
+    diagram?: { id: string; reasons?: string | null };
     versionId?: string;
     warnings?: string[];
     status?: string;
