@@ -91,9 +91,9 @@ A token is scoped either to **one workspace** or to **all the workspaces its own
 | `list_spaces` | List every workspace this connection can act in, with ids, slugs, roles, and which is the default |
 | `list_diagrams` | List diagrams in the Space (filter with `q`, sort by `updated` / `created`) |
 | `list_folders` | List folders in the Space |
-| `get_diagram` | Fetch one diagram by id (title, description, Mermaid source) |
+| `get_diagram` | Fetch one diagram by id (title, description, reasons, Mermaid source) |
 | `create_diagram` | Create a new diagram (returns its id and its `/app/d/<id>` URL) |
-| `update_diagram` | Update title, Mermaid source, description, or style of an existing diagram |
+| `update_diagram` | Update title, Mermaid source, description, reasons, or style of an existing diagram |
 | `analyze_diagram` | Get a structural summary of a diagram (nodes, edges, density) |
 | `list_versions` | List version history for a diagram |
 | `get_version` | Fetch a specific historical version of a diagram |
