@@ -33,7 +33,7 @@
     }
   },
   "bin": {
-    "diagramzu-mcp": "./dist/index.js"
+    "diagramzu-mcp": "dist/index.js"
   },
   "files": [
     "dist",
