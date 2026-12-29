@@ -10,13 +10,24 @@ import { agentTokenLine } from "../actor.js";
 import { createRefusal } from "../refusals.js";
 import { scoped, withSpace, withSpaceFooter } from "../spaceScope.js";
 
-// Kept here and not in SERVER_INSTRUCTIONS: Claude Code cuts those at 4,096
-// characters, and they are longer than that already.
-const ICONS =
-  'In a flowchart a node can be an icon: `db@{ icon: "lucide:database", form: "rounded", label: "Orders" }`. ' +
-  "It helps where the nodes are machines, services or people, as in an architecture or network diagram; process steps read better as plain boxes. " +
-  "Keep the label short. The names come from Lucide, and one that does not exist is drawn as a question mark without a warning, so stay with names you are sure of, such as " +
-  "globe, cloud, server, database, hard-drive, cpu, container, network, router, shield, lock, key, user, users, smartphone, monitor, mail, bell, webhook, bot, credit-card, file-text.";
+// On the argument and not in SERVER_INSTRUCTIONS: not every client shows those,
+// and Claude Code cuts them at 4,096 characters.
+const SOURCE_GUIDE = `Pick the type from what the reader must SEE:
+- steps, decisions, or which part depends on which → flowchart
+- who sends what to whom, in order → sequenceDiagram
+- the statuses one thing goes through → stateDiagram-v2
+- entities with their fields and relationships → erDiagram
+- what fills which slots, such as models on GPUs or servers in racks → block-beta, with \`columns 8\` and a width per block: \`a["Model A"]:4\`
+- numbers to compare, in one unit per chart → xychart-beta; shares of a whole → pie
+- a plan over dates → gantt, with \`axisFormat %m/%d\`; a few events in order → timeline
+- a hierarchy without cross-links → mindmap
+Leave out a title node: the title is shown beside the diagram. The drawing is scaled to fit a screen, so a long strip, wide or tall, cannot be read. Up to 5 steps in a row: flowchart LR. More: flowchart TB with one subgraph per stage, \`direction LR\` inside each, and the arrows between the subgraphs (\`prep --> write\`), not between their nodes. Leave styleOptions.layout out unless the user asks for one.
+
+Labels are plain text, at most 4 short lines, with <br/> between lines. <b>, <i>, **bold** and HTML attributes show up as typed. %%{init}%% has no effect; use styleOptions.
+
+Colour with these roles, which DiagramZu paints to match the style, so write no classDef for them: accent (what the diagram is about, under a fifth of the nodes), core (main logic), data (stores and queues), muted (external or old), edge (everything else, the default). Most nodes stay edge. In a flowchart, block or state diagram: \`class A,B core\`. In a classDiagram: \`class Order:::accent\`.
+
+In a flowchart a node can be an icon: \`db@{ icon: "lucide:database", form: "rounded", label: "Orders" }\`. It helps where the nodes are machines, services or people; process steps read better as plain boxes. Keep the label short. The names come from Lucide, such as globe, cloud, server, database, hard-drive, cpu, container, network, router, shield, lock, key, user, users, smartphone, monitor, mail, bell, webhook, bot, credit-card, file-text.`;
 
 export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
@@ -166,13 +177,12 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       annotations: { readOnlyHint: false, destructiveHint: false },
       description:
         "Create a new diagram in the Space. Returns its id and its URL in the app, which only members of this Space can open — it is NOT a shareable link. " +
-        "To show the diagram to anyone outside the Space, someone in the Space opens it in DiagramZu and uses its Share button, which mints a public read-only link. " +
-        "Nodes can be color-grouped with `class` assignments to these roles: `edge` (default), `core`, `data`, `accent`, `muted`; DiagramZu supplies the colors.",
+        "To show the diagram to anyone outside the Space, someone in the Space opens it in DiagramZu and uses its Share button, which mints a public read-only link.",
       inputSchema: {
         type: "object",
         properties: withSpace({
           title: { type: "string", description: "Display name (≤200 chars)" },
-          code: { type: "string", description: `Mermaid source (≤50,000 bytes). Defaults to a tiny flowchart. ${ICONS}` },
+          code: { type: "string", description: `Mermaid source (≤50,000 bytes). Defaults to a tiny flowchart. ${SOURCE_GUIDE}` },
           style: {
             type: "string",
             enum: ["midnight", "paper", "forest", "ocean", "mono"],
@@ -291,7 +301,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
         properties: withSpace({
           id: { type: "string", description: "Diagram UUID" },
           title: { type: "string", description: "Display name (≤200 chars)" },
-          code: { type: "string", description: `Mermaid source (≤50,000 bytes). Replaces the diagram's current code. ${ICONS}` },
+          code: { type: "string", description: `Mermaid source (≤50,000 bytes). Replaces the diagram's current code. ${SOURCE_GUIDE}` },
           style: {
             type: "string",
             enum: ["midnight", "paper", "forest", "ocean", "mono"],
