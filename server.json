@@ -3,7 +3,7 @@
   "name": "ai.diagramzu/mcp",
   "title": "DiagramZu",
   "description": "Your AI draws Mermaid diagrams and saves them where your team can open, comment on and share them.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "websiteUrl": "https://diagramzu.ai",
   "icons": [
     {
