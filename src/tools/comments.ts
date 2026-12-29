@@ -36,15 +36,19 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       if (typeof args.nodeId === "string") params.nodeId = args.nodeId;
       if (typeof args.includeResolved === "boolean") params.includeResolved = args.includeResolved;
       if (typeof args.limit === "number") params.limit = args.limit;
-      if (typeof args.offset === "number") params.offset = args.offset;
+      if (args.offset != null) {
+        const offset = Number(args.offset);
+        if (!Number.isInteger(offset) || offset < 0) throw new Error("offset must be a whole number");
+        params.offset = offset;
+      }
       const { items, total } = await c.listComments(diagramId, params);
       const lines: string[] = [];
       let size = 0;
       for (const item of items) {
-        const kind = item.parentId ? `  ↳ reply to ${item.parentId}` : item.nodeId ? `  @${item.nodeId}` : "  (diagram)";
+        const kind = item.parentId ? `  ↳ reply to ${item.parentId}` : item.nodeId ? `  @${item.nodeId.replace(/\s+/g, " ")}` : "  (diagram)";
         const flag = item.resolvedAt ? " [resolved]" : "";
         // Indented, so a line inside a comment cannot pass for the next comment.
-        const text = item.body ? item.body.replace(/\r\n?|\n/g, "\n    ") : "[deleted]";
+        const text = item.body ? item.body.replace(/\r\n?|[\n\u0085\u2028\u2029]/g, "\n    ") : "[deleted]";
         const line = `${item.id}${kind}${flag}  ${item.authorName ?? item.authorId}: ${text}`;
         if (lines.length > 0 && size + line.length > MAX_LIST_CHARS) break;
         lines.push(line);
@@ -53,7 +57,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       const summary = `${lines.length} of ${total} comment${total === 1 ? "" : "s"}`;
       const next = (params.offset ?? 0) + lines.length;
       if (lines.length > 0 && next < total) {
-        lines.push(`More comments follow: call list_comments again with offset: ${next}.`);
+        lines.push(`More comments follow: call list_comments again with the same arguments and offset: ${next}.`);
       }
       return { content: [{ type: "text", text: withSpaceFooter([summary, ...lines].join("\n"), c) }] };
     },
