@@ -18,14 +18,14 @@ const SOURCE_GUIDE = `Pick the type from what the reader must SEE:
 - the statuses one thing goes through → stateDiagram-v2
 - entities with their fields and relationships → erDiagram
 - what fills which slots, such as models on GPUs or servers in racks → block-beta, with \`columns 8\` and a width per block: \`a["Model A"]:4\`
-- numbers to compare, in one unit per chart → xychart-beta; shares of a whole → pie
+- numbers to compare → xychart-beta, a chart for each unit; shares of a whole → pie
 - a plan over dates → gantt, with \`axisFormat %m/%d\`; a few events in order → timeline
 - a hierarchy without cross-links → mindmap
 Leave out a title node: the title is shown beside the diagram. The drawing is scaled to fit a screen, so avoid a long strip: flowchart LR for up to 5 steps in a row, TB for more. Leave styleOptions.layout out unless the user asks for one.
 
-Labels are plain text, at most 4 short lines, with <br/> between lines. <b>, <i>, **bold** and HTML attributes show up as typed. %%{init}%% has no effect; use styleOptions.
+Labels are plain text, at most 4 short lines, with <br/> between lines. <b>, <i>, **bold** and HTML attributes show up as typed. Do not write %%{init}%%; use styleOptions.
 
-Colour with these roles, which DiagramZu paints to match the style, so write no classDef for them: accent (what the diagram is about, under a fifth of the nodes), core (main logic), data (stores and queues), muted (external or old), edge (everything else, the default). Most nodes stay edge. In a flowchart, block or state diagram: \`class A,B core\`. In a classDiagram: \`class Order:::accent\`.
+Colour with these roles, which DiagramZu paints to match the style, so write no classDef for them (any other class name may have one): accent (what the diagram is about, under a fifth of the nodes), core (main logic), data (stores and queues), muted (external or old), edge (everything else, the default). Most nodes stay edge. In a flowchart, block or state diagram: \`class A,B core\`. In a classDiagram: \`class Order:::accent\`.
 
 In a flowchart a node can be an icon: \`db@{ icon: "lucide:database", form: "rounded", label: "Orders" }\`. It helps where the nodes are machines, services or people; process steps read better as plain boxes. Keep the label short. The names come from Lucide, such as globe, cloud, server, database, hard-drive, cpu, container, network, router, shield, lock, key, user, users, smartphone, monitor, mail, bell, webhook, bot, credit-card, file-text.`;
 
