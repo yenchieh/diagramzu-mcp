@@ -96,8 +96,8 @@ A token is scoped either to **one workspace** or to **all the workspaces its own
 | `update_diagram` | Update title, Mermaid source, description, reasons, or style of an existing diagram |
 | `analyze_diagram` | Get a structural summary of a diagram (nodes, edges, density) |
 | `list_versions` | List version history for a diagram |
-| `get_version` | Fetch a specific historical version of a diagram |
-| `list_comments` | List a diagram's comments, oldest first (optionally only one node's thread) |
+| `get_version` | Fetch a specific historical version of a diagram, with the reasons recorded at that time |
+| `list_comments` | List a diagram's comments with their full text, oldest first (optionally only one node's thread) |
 | `add_comment` | Post a comment, optionally pinned to a node or replying to a thread |
 | `list_decks` | List presentation decks in the Space, newest-edited first |
 | `get_deck` | Fetch one deck by id, with its ordered slides |

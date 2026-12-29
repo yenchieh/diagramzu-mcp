@@ -1,5 +1,4 @@
-// The version tools: list_versions, get_version. Moved out of tools.ts by
-// card 235, byte-identical.
+// The version tools: list_versions, get_version.
 import type { DiagramzuClient } from "../client.js";
 import type { ToolRegistry } from "../registry.js";
 import { agentTokenName } from "../actor.js";
@@ -50,7 +49,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       title: "Get version",
       annotations: { readOnlyHint: true },
       description:
-        "Fetch one snapshot by id. Returns its title, mermaid source code, and metadata. Read-only — restore is human-only in the UI.",
+        "Fetch one snapshot by id. Returns its title, the reasons recorded at that time, mermaid source code, and metadata. Read-only — restore is human-only in the UI.",
       inputSchema: {
         type: "object",
         properties: withSpace({
@@ -70,8 +69,11 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       const header = `# ${version.title}` +
         (version.label ? ` (${version.label})` : "") +
         `\n_Created ${version.createdAt} by ${version.createdBy}_`;
+      const sections = [header];
+      if (version.reasons) sections.push(`## Why\n\n${version.reasons}`);
+      sections.push(version.code);
       return {
-        content: [{ type: "text", text: withSpaceFooter(`${header}\n\n${version.code}`, c) }],
+        content: [{ type: "text", text: withSpaceFooter(sections.join("\n\n"), c) }],
       };
     },
   );

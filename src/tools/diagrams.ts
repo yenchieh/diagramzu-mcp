@@ -1,6 +1,5 @@
 // The diagram tools, in their registered order: list_diagrams, list_folders,
-// get_diagram, create_diagram, update_diagram, analyze_diagram. Moved out of
-// tools.ts by card 235, byte-identical.
+// get_diagram, create_diagram, update_diagram, analyze_diagram.
 //
 // `list_folders` is here and not in a folders module of its own because it is
 // registered BETWEEN list_diagrams and get_diagram, and tool order is what
@@ -10,6 +9,14 @@ import type { ToolRegistry } from "../registry.js";
 import { agentTokenLine } from "../actor.js";
 import { createRefusal } from "../refusals.js";
 import { scoped, withSpace, withSpaceFooter } from "../spaceScope.js";
+
+// Kept here and not in SERVER_INSTRUCTIONS: Claude Code cuts those at 4,096
+// characters, and they are longer than that already.
+const ICONS =
+  'In a flowchart a node can be an icon: `db@{ icon: "lucide:database", form: "rounded", label: "Orders" }`. ' +
+  "It helps where the nodes are machines, services or people, as in an architecture or network diagram; process steps read better as plain boxes. " +
+  "Keep the label short. The names come from Lucide, and one that does not exist is drawn as a question mark without a warning, so stay with names you are sure of, such as " +
+  "globe, cloud, server, database, hard-drive, cpu, container, network, router, shield, lock, key, user, users, smartphone, monitor, mail, bell, webhook, bot, credit-card, file-text.";
 
 export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
@@ -165,7 +172,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
         type: "object",
         properties: withSpace({
           title: { type: "string", description: "Display name (≤200 chars)" },
-          code: { type: "string", description: "Mermaid source (≤50,000 bytes). Defaults to a tiny flowchart." },
+          code: { type: "string", description: `Mermaid source (≤50,000 bytes). Defaults to a tiny flowchart. ${ICONS}` },
           style: {
             type: "string",
             enum: ["midnight", "paper", "forest", "ocean", "mono"],
@@ -284,7 +291,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
         properties: withSpace({
           id: { type: "string", description: "Diagram UUID" },
           title: { type: "string", description: "Display name (≤200 chars)" },
-          code: { type: "string", description: "Mermaid source (≤50,000 bytes). Replaces the diagram's current code." },
+          code: { type: "string", description: `Mermaid source (≤50,000 bytes). Replaces the diagram's current code. ${ICONS}` },
           style: {
             type: "string",
             enum: ["midnight", "paper", "forest", "ocean", "mono"],

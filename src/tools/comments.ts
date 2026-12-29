@@ -1,8 +1,11 @@
-// The comment tools: list_comments, add_comment. Moved out of tools.ts by
-// card 235, byte-identical.
+// The comment tools: list_comments, add_comment.
 import type { DiagramzuClient } from "../client.js";
 import type { ToolRegistry } from "../registry.js";
 import { scoped, withSpace, withSpaceFooter } from "../spaceScope.js";
+
+// Claude Code takes 25,000 tokens from one tool result, and a Chinese character
+// can cost more than one. One comment is at most 5,000 characters.
+const MAX_LIST_CHARS = 15_000;
 
 export function register(server: ToolRegistry, client: DiagramzuClient): void {
   server.registerTool(
@@ -11,7 +14,7 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       title: "List comments",
       annotations: { readOnlyHint: true },
       description:
-        "List comments on a diagram, oldest first. Returns id, parentId (null for a top-level comment), nodeId (the pinned node, if any), author, resolved state, and a body snippet. Use nodeId to fetch only the thread pinned to one node.",
+        "List the comments on a diagram with their full text, oldest first. Each one shows its id, the node it is pinned to or the comment it replies to, its author, and whether it is resolved. A long discussion comes in parts: the answer then ends with the offset to continue from. Use nodeId to fetch only the thread pinned to one node.",
       inputSchema: {
         type: "object",
         properties: withSpace({
@@ -35,13 +38,23 @@ export function register(server: ToolRegistry, client: DiagramzuClient): void {
       if (typeof args.limit === "number") params.limit = args.limit;
       if (typeof args.offset === "number") params.offset = args.offset;
       const { items, total } = await c.listComments(diagramId, params);
-      const lines = items.map((c) => {
-        const kind = c.parentId ? "  ↳ reply" : c.nodeId ? `  @${c.nodeId}` : "  (diagram)";
-        const flag = c.resolvedAt ? " [resolved]" : "";
-        const snippet = c.body ? (c.body.length > 60 ? `${c.body.slice(0, 60)}…` : c.body) : "[deleted]";
-        return `${c.id}${kind}${flag}  ${c.authorName ?? c.authorId}: ${snippet}`;
-      });
-      const summary = `${items.length} of ${total} comment${total === 1 ? "" : "s"}`;
+      const lines: string[] = [];
+      let size = 0;
+      for (const item of items) {
+        const kind = item.parentId ? `  ↳ reply to ${item.parentId}` : item.nodeId ? `  @${item.nodeId}` : "  (diagram)";
+        const flag = item.resolvedAt ? " [resolved]" : "";
+        // Indented, so a line inside a comment cannot pass for the next comment.
+        const text = item.body ? item.body.replace(/\r\n?|\n/g, "\n    ") : "[deleted]";
+        const line = `${item.id}${kind}${flag}  ${item.authorName ?? item.authorId}: ${text}`;
+        if (lines.length > 0 && size + line.length > MAX_LIST_CHARS) break;
+        lines.push(line);
+        size += line.length;
+      }
+      const summary = `${lines.length} of ${total} comment${total === 1 ? "" : "s"}`;
+      const next = (params.offset ?? 0) + lines.length;
+      if (lines.length > 0 && next < total) {
+        lines.push(`More comments follow: call list_comments again with offset: ${next}.`);
+      }
       return { content: [{ type: "text", text: withSpaceFooter([summary, ...lines].join("\n"), c) }] };
     },
   );

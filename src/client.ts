@@ -484,6 +484,7 @@ export class DiagramzuClient {
       style: string | null;
       styleOptions: string | null;
       description: string | null;
+      reasons: string | null;
       createdAt: string;
       createdBy: string;
     };
