@@ -21,7 +21,7 @@ const SOURCE_GUIDE = `Pick the type from what the reader must SEE:
 - numbers to compare, in one unit per chart → xychart-beta; shares of a whole → pie
 - a plan over dates → gantt, with \`axisFormat %m/%d\`; a few events in order → timeline
 - a hierarchy without cross-links → mindmap
-Leave out a title node: the title is shown beside the diagram. The drawing is scaled to fit a screen, so a long strip, wide or tall, cannot be read. Up to 5 steps in a row: flowchart LR. More: flowchart TB with one subgraph per stage, \`direction LR\` inside each, and the arrows between the subgraphs (\`prep --> write\`), not between their nodes. Leave styleOptions.layout out unless the user asks for one.
+Leave out a title node: the title is shown beside the diagram. The drawing is scaled to fit a screen, so avoid a long strip: flowchart LR for up to 5 steps in a row, TB for more. Leave styleOptions.layout out unless the user asks for one.
 
 Labels are plain text, at most 4 short lines, with <br/> between lines. <b>, <i>, **bold** and HTML attributes show up as typed. %%{init}%% has no effect; use styleOptions.
 

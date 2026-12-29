@@ -4,7 +4,7 @@
 export const SERVER_INSTRUCTIONS = `DiagramZu stores diagrams that people read and share.
 
 Decide what to draw before you write Mermaid:
-- One diagram shows one view. When the reader needs two, such as the parts of a system and the statuses a record goes through, make two diagrams.
+- One diagram shows one view. When the reader needs two, such as the parts of a system and the statuses a record goes through, make two diagrams, and leave out of each what the other shows.
 - Pick the type from what the reader must SEE, and do not default to a flowchart. The \`code\` argument of create_diagram lists the types and the writing rules.
 - Measurements to compare, such as before and after, do not belong in boxes. Give them a chart of their own (xychart-beta), next to the diagram of the parts.
 - A field list, a matrix or an inventory is a TABLE, not a diagram. Put it on a page (create_page takes Markdown tables) and draw only the part that has relationships. If nothing is left to draw, the page is enough: say so.
